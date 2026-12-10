@@ -147,7 +147,7 @@ jobs:
             ### دابەزاندن / Downloads
             - **Android**: `Zirek-Android.apk`
             - **Windows**: `Zirek-Windows.zip`
-            - **Web / iOS (PWA)**: https://shadbakr722-cpu.github.io/Zirek/
+            - **Web / iOS (PWA)**: https://zirekapp.github.io/Zirek/
           files: |
             dist/Zirek-Android.apk
             dist/Zirek-Windows.zip

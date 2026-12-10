@@ -18,9 +18,9 @@
 5. **تاقیکردنەوەکان (Exams)**، **تێبینییەکان (Notes)**، **کاتژمێری تەرکیز (Pomodoro)**، و **Dark Mode**.
 
 ## دابەزاندن / Downloads
-- **Android APK**: [GitHub Releases (`Zirek-Android.apk`)](https://github.com/shadbakr722-cpu/Zirek/releases/latest)
-- **Windows ZIP**: [GitHub Releases (`Zirek-Windows.zip`)](https://github.com/shadbakr722-cpu/Zirek/releases/latest)
-- **Web / iOS (PWA)**: [https://shadbakr722-cpu.github.io/Zirek/](https://shadbakr722-cpu.github.io/Zirek/)
+- **Android APK**: [GitHub Releases (`Zirek-Android.apk`)](https://github.com/ZirekApp/Zirek/releases/latest)
+- **Windows ZIP**: [GitHub Releases (`Zirek-Windows.zip`)](https://github.com/ZirekApp/Zirek/releases/latest)
+- **Web / iOS (PWA)**: [https://zirekapp.github.io/Zirek/](https://zirekapp.github.io/Zirek/)
 
 ## ڕێکخستنی Firebase و Cloudinary
 1. بۆ چالاککردنی گروپی کڵاس، فەرمانی `flutterfire configure` لە پڕۆژەکەدا جێبەجێ بکە بۆ نوێکردنەوەی `lib/firebase_options.dart` و فایلەکانی `firestore.rules` لە Firebase Console بڵاوبکەرەوە.
