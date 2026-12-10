@@ -1,0 +1,153 @@
+name: Build & Release Zirek
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Android Release APK
+        run: flutter build apk --release
+
+      - name: Rename APK to Zirek-Android.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk Zirek-Android.apk
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zirek-android
+          path: Zirek-Android.apk
+
+  build-windows:
+    name: Build Windows ZIP
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows Release
+        run: flutter build windows --release
+
+      - name: Package Zirek-Windows.zip
+        shell: pwsh
+        run: Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "Zirek-Windows.zip" -Force
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zirek-windows
+          path: Zirek-Windows.zip
+
+  build-web:
+    name: Build Web / iOS PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Web Release for GitHub Pages
+        run: flutter build web --release --base-href "/Zirek/"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy-pages:
+    name: Deploy Web / iOS PWA to GitHub Pages
+    needs: build-web
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-android, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: zirek-android
+          path: dist
+
+      - name: Download Windows ZIP
+        uses: actions/download-artifact@v4
+        with:
+          name: zirek-windows
+          path: dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "زیرەک (Zirek) ${{ github.ref_name }}"
+          body: |
+            ## زیرەک (Zirek) ${{ github.ref_name }}
+            ئەپی بێبەرامبەری قوتابییان بە زمانی کوردی (سۆرانی)، عەرەبی، و ئینگلیزی.
+
+            ### دابەزاندن / Downloads
+            - **Android**: `Zirek-Android.apk`
+            - **Windows**: `Zirek-Windows.zip`
+            - **Web / iOS (PWA)**: https://shadbakr722-cpu.github.io/Zirek/
+          files: |
+            dist/Zirek-Android.apk
+            dist/Zirek-Windows.zip
